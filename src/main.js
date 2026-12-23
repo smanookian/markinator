@@ -203,6 +203,13 @@ function fixLinks() {
   const dir = dirName();
   for (const img of view.querySelectorAll("img[src]")) {
     const src = img.getAttribute("src");
+    img.addEventListener("error", () => {
+      const note = document.createElement("span");
+      note.className = "img-missing";
+      note.textContent = `Image not found: ${img.alt || src}`;
+      note.title = src;
+      img.replaceWith(note);
+    }, { once: true });
     if (/^[a-z]+:/i.test(src)) continue;
     if (dir) img.src = convertFileSrc(src.startsWith("/") ? src : `${dir}/${src}`);
   }
@@ -219,7 +226,7 @@ async function renderView() {
     return;
   }
   view.classList.remove("empty");
-  view.innerHTML = await invoke("render", { text });
+  view.innerHTML = await invoke("render", { text, dir: dirName() });
   fixLinks();
   if (!search.hidden) findHits();
 }

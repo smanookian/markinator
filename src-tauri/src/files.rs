@@ -1,7 +1,7 @@
 // Open, save, render, and watch one markdown file.
 
 use notify::{RecursiveMode, Watcher};
-use pulldown_cmark::{html, Options, Parser};
+use pulldown_cmark::{html, Event, Options, Parser, Tag};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -50,15 +50,40 @@ pub fn files_exist(paths: Vec<String>) -> Vec<bool> {
     paths.iter().map(|p| Path::new(p).is_file()).collect()
 }
 
+// `dir` is the folder of the open file. With it, image paths that start
+// with "/" (website style, like Astro or Hugo) are looked up in the parent
+// folders and their public/ and static/ folders when they don't exist as is.
 #[tauri::command]
-pub fn render(text: String) -> String {
+pub fn render(text: String, dir: Option<String>) -> String {
     let opts = Options::ENABLE_TABLES
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
-        | Options::ENABLE_FOOTNOTES;
+        | Options::ENABLE_FOOTNOTES
+        | Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
+    let dir = dir.map(PathBuf::from);
+    let events = Parser::new_ext(&text, opts).map(|ev| match (ev, &dir) {
+        (Event::Start(Tag::Image { link_type, dest_url, title, id }), Some(dir)) => {
+            let dest_url = match site_root_image(dir, &dest_url) {
+                Some(found) => found.to_string_lossy().into_owned().into(),
+                None => dest_url,
+            };
+            Event::Start(Tag::Image { link_type, dest_url, title, id })
+        }
+        (ev, _) => ev,
+    });
     let mut out = String::with_capacity(text.len() * 2);
-    html::push_html(&mut out, Parser::new_ext(&text, opts));
+    html::push_html(&mut out, events);
     out
+}
+
+fn site_root_image(dir: &Path, url: &str) -> Option<PathBuf> {
+    let rel = url.strip_prefix('/').filter(|r| !r.starts_with('/'))?;
+    if Path::new(url).is_file() {
+        return None;
+    }
+    dir.ancestors().find_map(|a| {
+        ["", "public", "static"].iter().map(|sub| a.join(sub).join(rel)).find(|p| p.is_file())
+    })
 }
 
 // Watches the open file of each window, by window label.

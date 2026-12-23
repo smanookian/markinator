@@ -130,6 +130,14 @@ html, body {
 #view hr { border: 0; border-top: 1px solid var(--muted); margin: 2em 0; }
 
 #view img { max-width: 100%; }
+#view .img-missing {
+  display: inline-block;
+  padding: 0.3em 0.6em;
+  border: 1px dashed var(--muted);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.9em;
+}
 
 #view input[type="checkbox"] { accent-color: var(--green); }
 #view li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }

@@ -1,6 +1,6 @@
 # Maintainer: Stepan Manookian <stepan@manookian.de>
 pkgname=markinator
-pkgver=0.1.9
+pkgver=0.1.10
 pkgrel=1
 pkgdesc="Markdown editor and reader for Omarchy"
 arch=('x86_64')
@@ -9,7 +9,7 @@ license=('MIT')
 depends=('webkit2gtk-4.1' 'gtk3' 'fontconfig')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('e63fc8d1622822c5a508c8d5553758b4bb0bfe97898105444f058d1019b094ef')
+sha256sums=('f294e1bbb1c1a8a236da793d3aaded09a4dbb75cef4204064f8f617599c1fafb')
 
 build() {
   cd "$srcdir/$pkgname-$pkgver/src-tauri"
